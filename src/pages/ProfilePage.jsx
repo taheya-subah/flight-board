@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FlightCard from "../components/FlightCard.jsx";
 import useCloudBoard from "../lib/useCloudBoard.js";
+import ProfileSetup from "../components/ProfileSetup.jsx";
 
 const STORAGE_KEY = "flight-board-demo-v1";
 
@@ -436,11 +437,11 @@ function ProfileEditor({ profile, onSave, onCancel }) {
     function submit(event) {
         event.preventDefault();
 
-        if (!draft.username.trim()) return;
+        if (!draft.displayName.trim()) return;
 
         onSave({
             ...draft,
-            username: draft.username.trim(),
+            displayName: draft.displayName.trim(),
             bio: draft.bio.trim(),
         });
     }
@@ -473,14 +474,15 @@ function ProfileEditor({ profile, onSave, onCancel }) {
 
             <div className="form-grid">
                 <label className="field">
-                    <span>Username</span>
+                    <span>Display name</span>
                     <input
-                        value={draft.username}
-                        onChange={(event) => update("username", event.target.value)}
+                        value={draft.displayName || ""}
+                        onChange={(event) => update("displayName", event.target.value)}
                         required
-                        maxLength={30}
+                        maxLength={50}
                         pattern=".*\S.*"
                     />
+                    <small>@{draft.username} · username fixed for now</small>
                 </label>
 
                 <SelectField
@@ -735,6 +737,7 @@ export default function ProfilePage({ userId }) {
     const {
         data,
         saveData,
+        completeSetup,
         loading,
         loadError,
         saveError,
@@ -770,6 +773,15 @@ export default function ProfilePage({ userId }) {
                     Retry loading
                 </button>
             </main>
+        );
+    }
+
+    if (data.onboardingComplete !== true) {
+        return (
+            <ProfileSetup
+                profile={data.profile}
+                onComplete={completeSetup}
+            />
         );
     }
 
@@ -892,7 +904,8 @@ export default function ProfilePage({ userId }) {
                         <div className="profile-title-row">
                             <div>
                                 <p className="eyebrow">TRAVEL BOARD</p>
-                                <h1 id="profile-name">{profile.username}</h1>
+                                <h1 id="profile-name">{profile.displayName}</h1>
+                                <p className="profile-handle">@{profile.username}</p>
                             </div>
 
                             <div className="profile-controls">

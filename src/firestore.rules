@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function ownsBoard(userId) {
+      return verified() && request.auth.uid == userId;
+    }
+
+    function validUsername(username) {
+      return username is string
+        && username.matches('^[a-z0-9_]{3,20}$');
+    }
+
+    function validBoard(userId) {
+      let board = request.resource.data;
+      let profile = board.profile;
+
+      return board.onboardingComplete == true
+        && profile.displayName is string
+        && profile.displayName.size() >= 1
+        && profile.displayName.size() <= 50
+        && validUsername(profile.username)
+        && getAfter(
+          /databases/$(database)/documents/usernames/$(profile.username)
+        ).data.uid == userId;
+    }
+
+    match /boards/{userId} {
+      allow get: if ownsBoard(userId);
+
+      allow create: if ownsBoard(userId)
+        && validBoard(userId);
+
+      allow update: if ownsBoard(userId)
+        && validBoard(userId)
+        && (
+          resource.data.get('onboardingComplete', false) != true
+          || request.resource.data.profile.username
+             == resource.data.profile.username
+        );
+    }
+
+    match /usernames/{username} {
+      allow get: if verified();
+
+      allow create: if verified()
+        && username.matches('^[a-z0-9]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(
+          /databases/$(database)/documents/boards/$(request.auth.uid)
+        ).data.onboardingComplete == true
+        && getAfter(
+          /databases/$(database)/documents/boards/$(request.auth.uid)
+        ).data.profile.username == username;
+    }
+  }
+}

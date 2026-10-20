@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { doc, getDocFromServer, setDoc } from "firebase/firestore";
+import {
+  doc,
+  getDocFromServer,
+  setDoc,
+  runTransaction,
+} from "firebase/firestore";
 import { db } from "./firebase.js";
 
 function createEmptyBoard() {
@@ -89,6 +94,62 @@ export default function useCloudBoard(userId) {
     };
   }, [userId]);
 
+  async function completeSetup(details) {
+    const username = details.username.trim().toLowerCase();
+    const displayName = details.displayName.trim();
+
+    if (!/^[a-z0-9]{3,20}$/.test(username)) {
+      throw new Error("Choose a valid username.");
+    }
+
+    if (!displayName || displayName.length > 50) {
+      throw new Error("Enter a display name between 1 and 50 characters.");
+    }
+
+    const boardRef = doc(db, "boards", userId);
+    const usernameRef = doc(db, "usernames", username);
+
+    const savedBoard = await runTransaction(db, async (transaction) => {
+      // Read the latest board so existing flights are preserved.
+      const boardSnapshot = await transaction.get(boardRef);
+
+      const currentBoard = boardSnapshot.exists()
+        ? boardSnapshot.data()
+        : createEmptyBoard();
+
+      // Another tab may already have completed setup.
+      if (currentBoard.onboardingComplete === true) {
+        return currentBoard;
+      }
+
+      const usernameSnapshot = await transaction.get(usernameRef);
+
+      if (usernameSnapshot.exists()) {
+        throw new Error("That username is already taken. Try another.");
+      }
+
+      const nextBoard = {
+        ...currentBoard,
+        onboardingComplete: true,
+        profile: {
+          ...currentBoard.profile,
+          displayName,
+          username,
+          avatar: details.avatar,
+        },
+      };
+
+      transaction.set(usernameRef, { uid: userId });
+      transaction.set(boardRef, nextBoard);
+
+      return nextBoard;
+    });
+
+    setData(savedBoard);
+    setHasSaved(true);
+    setSaveError("");
+  }
+
   function saveData(nextData) {
     // Update the screen immediately.
     setData(nextData);
@@ -104,8 +165,7 @@ export default function useCloudBoard(userId) {
       })
       .catch((error) => {
         setSaveError(
-          `Your latest changes weren't saved: ${
-            error.code || error.message
+          `Your latest changes weren't saved: ${error.code || error.message
           }. Keep this page open and retry.`
         );
       })
@@ -117,6 +177,7 @@ export default function useCloudBoard(userId) {
   return {
     data,
     saveData,
+    completeSetup,
     loading,
     loadError,
     saveError,

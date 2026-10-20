@@ -1044,3 +1044,9 @@ a:focus-visible {
   .field input[aria-invalid="true"] {
     border-color: #a12636;
   }
+
+  .profile-handle {
+    margin: 6px 0 0;
+    color: #667587;
+    font-size: 14px;
+  }
