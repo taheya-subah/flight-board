@@ -1,3 +1,4 @@
+import { saveBoard } from "./saveBoard.js";
 import { useEffect, useRef, useState } from "react";
 import {
   doc,
@@ -158,7 +159,7 @@ export default function useCloudBoard(userId) {
 
     // Save changes in the order they were made.
     saveQueue.current = saveQueue.current
-      .then(() => setDoc(doc(db, "boards", userId), nextData))
+      .then(() => saveBoard(userId, nextData))
       .then(() => {
         setHasSaved(true);
         setSaveError("");

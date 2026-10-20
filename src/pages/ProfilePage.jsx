@@ -2,6 +2,8 @@ import { useState } from "react";
 import FlightCard from "../components/FlightCard.jsx";
 import useCloudBoard from "../lib/useCloudBoard.js";
 import ProfileSetup from "../components/ProfileSetup.jsx";
+import ProfileHeader from "../components/ProfileHeader.jsx";
+import FollowControls from "../components/FollowControls.jsx";
 
 const STORAGE_KEY = "flight-board-demo-v1";
 
@@ -554,6 +556,19 @@ function ProfileEditor({ profile, onSave, onCancel }) {
 
             <fieldset className="visibility-settings">
                 <legend>What can other people see?</legend>
+                <label className="visibility-option">
+                    <input
+                        type="checkbox"
+                        checked={draft.listed === true}
+                        onChange={(event) => update("listed", event.target.checked)}
+                    />
+                    <span>Show my profile on the People page</span>
+                </label>
+
+                <p className="empty-copy">
+                    Verified members can view your name, username, avatar, bio and
+                    the sections selected below. Uncheck this to remove your profile.
+                </p>
 
                 <p className="form-help">
                     Your avatar, username and bio are visible. Choose which other
@@ -893,70 +908,41 @@ export default function ProfilePage({ userId }) {
                     )}
                 </div>
 
-                <section className="profile-header" aria-labelledby="profile-name">
-                    <div className="profile-cover" aria-hidden="true" />
-
-                    <div className="profile-intro">
-                        <div className="avatar" aria-label="Selected avatar">
-                            {profile.avatar}
-                        </div>
-
-                        <div className="profile-title-row">
-                            <div>
-                                <p className="eyebrow">TRAVEL BOARD</p>
-                                <h1 id="profile-name">{profile.displayName}</h1>
-                                <p className="profile-handle">@{profile.username}</p>
-                            </div>
-
-                            <div className="profile-controls">
-                                {!previewPublic && (
-                                    <button
-                                        className="button secondary"
-                                        type="button"
-                                        onClick={() => setEditingProfile(true)}
-                                        disabled={editingProfile}
-                                    >
-                                        Edit profile
-                                    </button>
-                                )}
-
+                <ProfileHeader
+                    profile={profile}
+                    showCountry={canShow("countryOfOrigin")}
+                    controls={
+                        <div className="profile-controls">
+                            {!previewPublic && (
                                 <button
                                     className="button secondary"
                                     type="button"
-                                    disabled={editingProfile || addingFlight || Boolean(editingFlight)}
-                                    onClick={() => setPreviewPublic((current) => !current)}
+                                    onClick={() => setEditingProfile(true)}
+                                    disabled={editingProfile}
                                 >
-                                    {previewPublic ? "Back to my board" : "Preview public board"}
+                                    Edit profile
                                 </button>
-                            </div>
+                            )}
+
+                            <button
+                                className="button secondary"
+                                type="button"
+                                disabled={
+                                    editingProfile || addingFlight || Boolean(editingFlight)
+                                }
+                                onClick={() => setPreviewPublic((current) => !current)}
+                            >
+                                {previewPublic ? "Back to my board" : "Preview public board"}
+                            </button>
                         </div>
-
-                        {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-
-                        {profile.countryOfOrigin && canShow("countryOfOrigin") && (
-                            <p className="profile-origin">
-                                Originally from <strong>{profile.countryOfOrigin}</strong>
-                            </p>
-                        )}
-
-                        <div className="profile-social" aria-label="Social counts">
-                            <div className="social-stat">
-                                <strong>0</strong>
-                                <span>Friends</span>
-                            </div>
-
-                            <div className="social-stat">
-                                <strong>0</strong>
-                                <span>Followers</span>
-                            </div>
-
-                            <div className="social-stat">
-                                <strong>0</strong>
-                                <span>Following</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                    }
+                >
+                    <FollowControls
+                        key={userId}
+                        viewerId={userId}
+                        profileId={userId}
+                    />
+                </ProfileHeader>
 
                 {editingProfile && (
                     <ProfileEditor

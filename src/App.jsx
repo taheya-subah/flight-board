@@ -1,3 +1,4 @@
+import DiscoverPage from "./pages/DiscoverPage.jsx";
 import { useEffect, useState } from "react";
 import {
     GoogleAuthProvider,
@@ -55,6 +56,7 @@ function friendlyError(error) {
 }
 
 export default function App() {
+    const [page, setPage] = useState("board");
     const [user, setUser] = useState(null);
     const [verified, setVerified] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -196,6 +198,7 @@ export default function App() {
 
         try {
             await signOut(auth);
+            setPage("board");
             setMode("login");
             setPassword("");
             setConfirmPassword("");
@@ -509,7 +512,31 @@ export default function App() {
                 {messages}
             </div>
 
-            <ProfilePage key={user.uid} userId={user.uid} />
+            <nav className="app-navigation" aria-label="Main navigation">
+                <button
+                    className={`button ${page === "board" ? "primary" : "secondary"}`}
+                    type="button"
+                    onClick={() => setPage("board")}
+                >
+                    My board
+                </button>
+
+                <button
+                    className={`button ${page === "people" ? "primary" : "secondary"}`}
+                    type="button"
+                    onClick={() => setPage("people")}
+                >
+                    People
+                </button>
+            </nav>
+
+            <div hidden={page !== "board"}>
+                <ProfilePage key={user.uid} userId={user.uid} />
+            </div>
+
+            {page === "people" && (
+                <DiscoverPage key={user.uid} currentUserId={user.uid} />
+            )}
         </>
     );
 }
