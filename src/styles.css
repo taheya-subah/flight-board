@@ -1142,3 +1142,97 @@ a:focus-visible {
   .follow-notice {
     color: #406391;
   }
+
+  .social-stat-button {
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  
+  .social-stat-button:hover:not(:disabled) span {
+    color: #285ec6;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  
+  .follow-list-panel {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dbe3ed;
+    border-radius: 14px;
+    background: #f8fafd;
+  }
+  
+  .follow-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .follow-account-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  
+  .follow-account-list li + li {
+    border-top: 1px solid #e3e8ef;
+  }
+  
+  .follow-account {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  
+  a.follow-account:hover {
+    background: #eaf2ff;
+  }
+  
+  .follow-account-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eaf2ff;
+    font-size: 24px;
+  }
+  
+  .follow-account-name {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  
+  .follow-account-name > span {
+    color: #667587;
+    font-size: 12px;
+  }
+  
+  .unavailable-account {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    color: #667587;
+  }
+  
+  .follow-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 12px;
+  }

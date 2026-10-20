@@ -14,6 +14,7 @@ import {
 
 import { auth } from "./lib/firebase.js";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import useRoute, { goToPage } from "./lib/useRoute.js";
 
 function friendlyError(error) {
     switch (error.code) {
@@ -56,7 +57,7 @@ function friendlyError(error) {
 }
 
 export default function App() {
-    const [page, setPage] = useState("board");
+    const { page } = useRoute();
     const [user, setUser] = useState(null);
     const [verified, setVerified] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -198,7 +199,7 @@ export default function App() {
 
         try {
             await signOut(auth);
-            setPage("board");
+            goToPage("board");
             setMode("login");
             setPassword("");
             setConfirmPassword("");
@@ -516,7 +517,7 @@ export default function App() {
                 <button
                     className={`button ${page === "board" ? "primary" : "secondary"}`}
                     type="button"
-                    onClick={() => setPage("board")}
+                    onClick={() => goToPage("board")}
                 >
                     My board
                 </button>
@@ -524,7 +525,7 @@ export default function App() {
                 <button
                     className={`button ${page === "people" ? "primary" : "secondary"}`}
                     type="button"
-                    onClick={() => setPage("people")}
+                    onClick={() => goToPage("people")}
                 >
                     People
                 </button>

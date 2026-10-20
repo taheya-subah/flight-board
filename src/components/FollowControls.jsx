@@ -10,6 +10,7 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../lib/firebase.js";
+import FollowList from "./FollowList.jsx";
 
 export default function FollowControls({ viewerId, profileId }) {
     const [followers, setFollowers] = useState(null);
@@ -19,6 +20,9 @@ export default function FollowControls({ viewerId, profileId }) {
     const [loadError, setLoadError] = useState("");
     const [actionError, setActionError] = useState("");
     const [notice, setNotice] = useState("");
+    const [followerIds, setFollowerIds] = useState([]);
+    const [followingIds, setFollowingIds] = useState([]);
+    const [listType, setListType] = useState(null);
 
     const isOwnProfile = viewerId === profileId;
 
@@ -42,6 +46,7 @@ export default function FollowControls({ viewerId, profileId }) {
             incomingQuery,
             (snapshot) => {
                 setFollowers(snapshot.size);
+                setFollowerIds(snapshot.docs.map((item) => item.data().from));
                 setIsFollowing(
                     snapshot.docs.some((item) => item.data().from === viewerId)
                 );
@@ -55,6 +60,7 @@ export default function FollowControls({ viewerId, profileId }) {
             outgoingQuery,
             (snapshot) => {
                 setFollowingCount(snapshot.size);
+                setFollowingIds(snapshot.docs.map((item) => item.data().to));
             },
             (error) => {
                 setLoadError(`Couldn't load following: ${error.code}`);
@@ -106,39 +112,68 @@ export default function FollowControls({ viewerId, profileId }) {
                     <span>Friends</span>
                 </div>
 
-                <div className="social-stat">
+                <button
+                    className="social-stat social-stat-button"
+                    type="button"
+                    disabled={followers === null || Boolean(loadError)}
+                    aria-expanded={listType === "followers"}
+                    onClick={() =>
+                        setListType((current) =>
+                            current === "followers" ? null : "followers"
+                        )
+                    }
+                >
                     <strong>{followers ?? "…"}</strong>
                     <span>Followers</span>
-                </div>
+                </button>
 
-                <div className="social-stat">
+                <button
+                    className="social-stat social-stat-button"
+                    type="button"
+                    disabled={followingCount === null || Boolean(loadError)}
+                    aria-expanded={listType === "following"}
+                    onClick={() =>
+                        setListType((current) =>
+                            current === "following" ? null : "following"
+                        )
+                    }
+                >
                     <strong>{followingCount ?? "…"}</strong>
                     <span>Following</span>
-                </div>
-            </div>
-
-            {!isOwnProfile && (
-                <button
-                    className={`button ${isFollowing ? "secondary" : "primary"}`}
-                    type="button"
-                    disabled={busy || followers === null || Boolean(loadError)}
-                    onClick={toggleFollow}
-                >
-                    {busy
-                        ? "Saving…"
-                        : isFollowing
-                            ? "Following · Unfollow"
-                            : "Follow"}
                 </button>
-            )}
+                </div>
 
-            {(loadError || actionError) && (
-                <p className="form-error" role="alert">
-                    {loadError || actionError}
-                </p>
-            )}
+                {!isOwnProfile && (
+                    <button
+                        className={`button ${isFollowing ? "secondary" : "primary"}`}
+                        type="button"
+                        disabled={busy || followers === null || Boolean(loadError)}
+                        onClick={toggleFollow}
+                    >
+                        {busy
+                            ? "Saving…"
+                            : isFollowing
+                                ? "Following · Unfollow"
+                                : "Follow"}
+                    </button>
+                )}
 
-            {notice && <p className="follow-notice" role="status">{notice}</p>}
-        </div>
-    );
+                {(loadError || actionError) && (
+                    <p className="form-error" role="alert">
+                        {loadError || actionError}
+                    </p>
+                )}
+
+                {notice && <p className="follow-notice" role="status">{notice}</p>}
+                {listType && (
+                    <FollowList
+                        key={`${profileId}-${listType}`}
+                        title={listType === "followers" ? "Followers" : "Following"}
+                        userIds={listType === "followers" ? followerIds : followingIds}
+                        viewerId={viewerId}
+                        onClose={() => setListType(null)}
+                    />
+                )}
+            </div>
+            );
 }

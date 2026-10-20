@@ -12,6 +12,7 @@ import { db } from "../lib/firebase.js";
 import FlightCard from "../components/FlightCard.jsx";
 import ProfileHeader from "../components/ProfileHeader.jsx";
 import FollowControls from "../components/FollowControls.jsx";
+import useRoute, { goToPage, openProfile } from "../lib/useRoute.js";
 
 function SharedList({ title, items }) {
   if (!items?.length) return null;
@@ -191,7 +192,7 @@ function SharedBoard({ userId, viewerId, onBack }) {
 
 export default function DiscoverPage({ currentUserId }) {
   const [people, setPeople] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
+  const { profileId: selectedId } = useRoute();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -227,7 +228,7 @@ export default function DiscoverPage({ currentUserId }) {
         key={selectedId}
         userId={selectedId}
         viewerId={currentUserId}
-        onBack={() => setSelectedId(null)}
+        onBack={() => goToPage("people")}
       />
     );
   }
@@ -276,7 +277,7 @@ export default function DiscoverPage({ currentUserId }) {
             <button
               className="button secondary"
               type="button"
-              onClick={() => setSelectedId(person.id)}
+              onClick={() => openProfile(person.id)}
             >
               View profile
             </button>
