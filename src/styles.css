@@ -1236,3 +1236,142 @@ a:focus-visible {
     margin-top: 16px;
     font-size: 12px;
   }
+
+  .app-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: relative;
+    overflow: visible;
+}
+
+.notifications {
+    position: relative;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+}
+
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    margin-left: 8px;
+    border-radius: 999px;
+    background: #174c45;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notifications-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 48px));
+  padding: 20px;
+  border: 1px solid #dce5e1;
+  border-radius: 18px;
+  background: #fff;
+  color: #203731;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+}
+
+.notifications-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.notifications-heading h2 {
+    margin: 0;
+}
+
+.notification-list {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.notification-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 8px;
+    border: 1px solid #e2e9e6;
+    border-radius: 12px;
+}
+
+.notification-row.is-unread {
+    background: #edf6f2;
+    border-left: 4px solid #246858;
+}
+
+.notification-avatar {
+    font-size: 28px;
+}
+
+.notification-copy {
+    flex: 1;
+    min-width: 150px;
+    overflow-wrap: anywhere;
+}
+
+.notification-copy p {
+    margin: 0 0 4px;
+}
+
+.notification-copy a {
+    color: inherit;
+}
+
+.notification-copy time,
+.notification-copy small {
+    display: block;
+    color: #53685f;
+    font-size: 12px;
+}
+
+.notification-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: visible;
+}
+
+.site-header .notifications {
+  position: relative;
+  width: auto;
+  margin: 0 0 0 auto;
+  flex: 0 0 auto;
+}
+
+.site-header .notifications-panel {
+  left: auto;
+  right: 0;
+}

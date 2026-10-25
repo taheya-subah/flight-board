@@ -4,6 +4,7 @@ import useCloudBoard from "../lib/useCloudBoard.js";
 import ProfileSetup from "../components/ProfileSetup.jsx";
 import ProfileHeader from "../components/ProfileHeader.jsx";
 import FollowControls from "../components/FollowControls.jsx";
+import Notifications from "../components/Notifications.jsx";
 
 const STORAGE_KEY = "flight-board-demo-v1";
 
@@ -864,13 +865,6 @@ export default function ProfilePage({ userId }) {
 
     return (
         <div className="app-shell">
-            <header className="site-header">
-                <a className="brand" href="/">
-                    <span aria-hidden="true">✈</span>
-                    Flight Board
-                </a>
-                <span className="demo-label">My board</span>
-            </header>
 
             <main className="profile-page">
                 {previewPublic && (

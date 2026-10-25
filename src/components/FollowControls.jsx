@@ -5,7 +5,8 @@ import {
     doc,
     onSnapshot,
     query,
-    setDoc,
+    serverTimestamp,
+    writeBatch,
     where,
 } from "firebase/firestore";
 
@@ -91,10 +92,29 @@ export default function FollowControls({ viewerId, profileId }) {
                 await deleteDoc(followRef);
                 setNotice("Unfollowed.");
             } else {
-                await setDoc(followRef, {
+                const batch = writeBatch(db);
+
+                batch.set(followRef, {
                     from: viewerId,
                     to: profileId,
                 });
+
+                const notificationRef = doc(
+                    db,
+                    "notifications",
+                    profileId,
+                    "items",
+                    viewerId
+                );
+
+                batch.set(notificationRef, {
+                    type: "follow",
+                    from: viewerId,
+                    createdAt: serverTimestamp(),
+                    read: false,
+                });
+
+                await batch.commit();
                 setNotice("You're now following this person.");
             }
         } catch (error) {

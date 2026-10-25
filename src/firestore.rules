@@ -63,6 +63,44 @@ service cloud.firestore {
         && sharingMatches(userId, board);
     }
 
+        match /notifications/{recipientId}/items/{senderId} {
+      function isRecipient() {
+        return verified() && request.auth.uid == recipientId;
+      }
+
+      function validNewFollowNotification() {
+        let followPath = /databases/$(database)/documents/follows/$(senderId + '_' + recipientId);
+
+        return verified()
+          && request.auth.uid == senderId
+          && senderId != recipientId
+          && request.resource.data.keys().hasAll([
+            'type', 'from', 'createdAt', 'read'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'type', 'from', 'createdAt', 'read'
+          ])
+          && request.resource.data.type == 'follow'
+          && request.resource.data.from == senderId
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.read == false
+          && !exists(followPath)
+          && getAfter(followPath).data.from == senderId
+          && getAfter(followPath).data.to == recipientId;
+      }
+
+      allow read: if isRecipient();
+
+      allow create: if validNewFollowNotification();
+
+      allow update: if (
+        isRecipient()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true
+      ) || validNewFollowNotification();
+    }
+
     match /follows/{followId} {
       allow read: if verified();
 

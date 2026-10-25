@@ -15,6 +15,7 @@ import {
 import { auth } from "./lib/firebase.js";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import useRoute, { goToPage } from "./lib/useRoute.js";
+import Notifications from "./components/Notifications.jsx";
 
 function friendlyError(error) {
     switch (error.code) {
@@ -530,6 +531,15 @@ export default function App() {
                     People
                 </button>
             </nav>
+
+            <header className="site-header">
+                <a className="brand" href="/">
+                    <span aria-hidden="true">✈</span>
+                    Flight Board
+                </a>
+
+                <Notifications key={user.uid} userId={user.uid} />
+            </header>
 
             <div hidden={page !== "board"}>
                 <ProfilePage key={user.uid} userId={user.uid} />
