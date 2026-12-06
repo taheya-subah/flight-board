@@ -30,7 +30,7 @@ A small social site for travellers. Log your flights, build a travel profile, an
 ### Install and run
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/taheya-subah/flight-board
 cd flight-board
 npm install
 npm run dev
